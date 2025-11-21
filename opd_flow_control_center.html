@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <title>OPD Flow Control Center</title>
+  <style>
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: linear-gradient(135deg, #eff6ff, #ecfdf5, #f9fafb);
+      margin: 0;
+      padding: 24px;
+      color: #374151;
+    }
+    .container {
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+    h1 {
+      font-size: 1.8rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    h2 {
+      font-size: 1.05rem;
+      margin: 0 0 4px;
+    }
+    .pill {
+      width: 24px;
+      height: 24px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #22c55e, #3b82f6);
+    }
+    .subtitle {
+      font-size: 0.85rem;
+      color: #6b7280;
+      margin-bottom: 16px;
+    }
+    .card {
+      background: rgba(255, 255, 255, 0.96);
+      border-radius: 18px;
+      box-shadow: 0 10px 30px rgba(15, 23, 42, 0.08);
+      padding: 16px 20px;
+      margin-bottom: 18px;
+    }
+    .card-title {
+      font-weight: 600;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.98rem;
+    }
+    .grid {
+      display: grid;
+      gap: 12px;
+    }
+    @media (min-width: 768px) {
+      .grid-2 {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .grid-3 {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+      .grid-4 {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
+    }
+    label {
+      font-size: 0.8rem;
+      color: #6b7280;
+      display: block;
+      margin-bottom: 4px;
+    }
+    input {
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: 10px;
+      border: 1px solid #e5e7eb;
+      outline: none;
+      font-size: 0.9rem;
+      box-sizing: border-box;
+    }
+    input:focus {
+      border-color: #3b82f6;
+      box-shadow: 0 0 0 1px #bfdbfe;
+    }
+    button {
+      border: none;
+      border-radius: 999px;
+      padding: 9px 18px;
+      font-size: 0.9rem;
+      cursor: pointer;
+      background: #22c55e;
+      color: white;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    button.secondary {
+      background: #e5e7eb;
+      color: #374151;
+      font-weight: 500;
+    }
+    .kpi {
+      text-align: center;
+      padding: 10px;
+      border-radius: 14px;
+      background: #f9fafb;
+    }
+    .kpi-label {
+      font-size: 0.8rem;
+      color: #6b7280;
+      margin-bottom: 4px;
+    }
+    .kpi-value {
+      font-size: 1.3rem;
+      font-weight: 600;
+    }
+    .kpi-sub {
+      font-size: 0.75rem;
+      color: #9ca3af;
+      margin-top: 2px;
+    }
+    .kpi-good {
+      color: #16a34a;
+    }
+    .kpi-warn {
+      color: #ca8a04;
+    }
+    .kpi-bad {
+      color: #dc2626;
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.7rem;
+      background: #eff6ff;
+      color: #1d4ed8;
+      margin-left: 6px;
+    }
+    .chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 6px;
+    }
+    .chip {
+      font-size: 0.72rem;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: #f3f4f6;
+      color: #4b5563;
+    }
+    .chip-tele {
+      background: #ecfdf3;
+      color: #166534;
+    }
+    .chip-appt {
+      background: #eff6ff;
+      color: #1d4ed8;
+    }
+    .chip-onsite {
+      background: #fef9c3;
+      color: #854d0e;
+    }
+    .text-sm {
+      font-size: 0.8rem;
+    }
+    .muted {
+      color: #9ca3af;
+    }
+    .insights ul {
+      margin: 6px 0 0 18px;
+      padding: 0;
+      font-size: 0.85rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>
+      <span class="pill"></span>
+      OPD Flow Control Center
+      <span class="badge">Telemed + Appointment + Capacity</span>
+    </h1>
+    <div class="subtitle">
+      ปรับสัดส่วน Telemed, นัดหมายออนไลน์, จำนวนแพทย์ และเวลาตรวจเฉลี่ย เพื่อดูผลกระทบต่อความหนาแน่น, Utilization และเวลารอของทั้ง OPD
+    </div>
+
+    <!-- Inputs -->
+    <div class="card">
+      <div class="card-title">
+        🔢 Global Input Parameters
+      </div>
+      <div class="grid grid-3">
+        <div>
+          <label>Total OPD Visits ต่อวัน (รวมทุกช่องทาง)</label>
+          <input id="visits" type="number" value="1000" min="1" />
+        </div>
+        <div>
+          <label>เวลาทำงานคลินิก (ชั่วโมง / วัน)</label>
+          <input id="hours" type="number" value="8" min="1" max="24" />
+        </div>
+        <div>
+          <label>Baseline Waiting time จริงของ รพ. (นาที) <span class="muted">(ใส่ถ้ามีค่าเฉลี่ยจาก HOSxP)</span></label>
+          <input id="baselineWait" type="number" placeholder="เช่น 45" />
+        </div>
+      </div>
+
+      <div class="grid grid-3" style="margin-top: 14px;">
+        <div>
+          <label>สัดส่วน Telemed จาก visit ทั้งหมด (%)</label>
+          <input id="telePct" type="number" value="20" min="0" max="80" />
+        </div>
+        <div>
+          <label>สัดส่วนที่ใช้ “นัดหมายออนไลน์” จาก visit ทั้งหมด (%)</label>
+          <input id="apptPct" type="number" value="40" min="0" max="100" />
+        </div>
+        <div>
+          <label>จำนวนแพทย์ที่ตรวจ Onsite (คน)</label>
+          <input id="doctors" type="number" value="10" min="1" />
+        </div>
+      </div>
+
+      <div class="grid grid-2" style="margin-top: 14px;">
+        <div>
+          <label>เวลาตรวจเฉลี่ยต่อเคส Onsite (นาที / เคส)</label>
+          <input id="svcTime" type="number" value="15" min="3" />
+        </div>
+        <div>
+          <label>เวลาตรวจเฉลี่ยต่อเคส Telemed (นาที / เคส) <span class="muted">(มักสั้นกว่า onsite)</span></label>
+          <input id="svcTele" type="number" value="10" min="3" />
+        </div>
+      </div>
+
+      <div style="margin-top: 12px; display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+        <button onclick="simulate()">
+          ▶ คำนวณ OPD Flow & Capacity
+        </button>
+        <button class="secondary" onclick="resetForm()">
+          รีเซ็ต
+        </button>
+        <span class="text-sm muted">*ใช้แบบจำลอง M/M/1 แบบ aggregatet + smoothing effect จาก Telemed & นัดหมายออนไลน์</span>
+      </div>
+    </div>
+
+    <!-- Flow breakdown -->
+    <div class="card">
+      <div class="card-title">
+        🔄 Flow Breakdown: Telemed vs Appointment vs Walk-in Onsite
+      </div>
+      <div class="grid grid-3">
+        <div class="kpi">
+          <div class="kpi-label">Telemed Visits / วัน</div>
+          <div class="kpi-value kpi-good" id="kpiTele">-</div>
+          <div class="kpi-sub">ลดการเดินทางและความแออัด onsite</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">Onsite with Appointment / วัน</div>
+          <div class="kpi-value" id="kpiApptOnsite">-</div>
+          <div class="kpi-sub">arrival ถูกควบคุม กระจายทั้งวัน</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">Onsite Walk-in / วัน</div>
+          <div class="kpi-value kpi-bad" id="kpiWalkin">-</div>
+          <div class="kpi-sub">แหล่งหลักของความแปรปรวนและความแออัด</div>
+        </div>
+      </div>
+      <div class="chip-row">
+        <span class="chip chip-tele" id="chipTeleShare">Telemed: - %</span>
+        <span class="chip chip-appt" id="chipApptShare">Appointment (onsite): - %</span>
+        <span class="chip chip-onsite" id="chipOnsiteShare">Onsite รวม: - %</span>
+      </div>
+    </div>
+
+    <!-- KPIs -->
+    <div class="card">
+      <div class="card-title">
+        📊 Capacity & Waiting Time (Onsite OPD)
+      </div>
+      <div class="grid grid-4">
+        <div class="kpi">
+          <div class="kpi-label">Onsite Visits / วัน</div>
+          <div class="kpi-value" id="kpiOnsite">-</div>
+          <div class="kpi-sub">หลังหัก Telemed</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">Visits / Doctor / Hour (Onsite)</div>
+          <div class="kpi-value" id="kpiVisitDocHr">-</div>
+          <div class="kpi-sub">ภาระงานเฉลี่ยต่อแพทย์</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">Utilization (ρ) รวมระบบ Onsite</div>
+          <div class="kpi-value" id="kpiUtil">-</div>
+          <div class="kpi-sub" id="kpiUtilTag">-</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">Estimated Avg Wait (นาที)</div>
+          <div class="kpi-value" id="kpiWait">-</div>
+          <div class="kpi-sub" id="kpiWaitChange">-</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Crowding & Scenario -->
+    <div class="card">
+      <div class="card-title">
+        👁‍🗨 Crowding & Scenario Summary
+      </div>
+      <div class="grid grid-3">
+        <div class="kpi">
+          <div class="kpi-label">Peak Crowding Index (arrival variation)</div>
+          <div class="kpi-value" id="kpiCrowd">-</div>
+          <div class="kpi-sub">ค่าต่ำลง = รูปแบบการมาถึงเรียบขึ้น</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">Onsite Demand vs Capacity</div>
+          <div class="kpi-value" id="kpiCap">-</div>
+          <div class="kpi-sub" id="kpiCapSub">-</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">Telemed Load per Doctor (approx.)</div>
+          <div class="kpi-value" id="kpiTeleLoad">-</div>
+          <div class="kpi-sub">ถ้าแบ่งเคส telemed เท่า ๆ กัน</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Insights -->
+    <div class="card insights">
+      <div class="card-title">
+        💡 Executive Insights
+      </div>
+      <ul id="insightList">
+        <li class="muted">กรอกข้อมูลด้านบนแล้วกด “คำนวณ” เพื่อดูว่า Telemed + นัดหมายออนไลน์ + จำนวนแพทย์ + เวลาตรวจเฉลี่ย ส่งผลต่อ OPD อย่างไร</li>
+      </ul>
+    </div>
+  </div>
+
+  <script>
+    function simulate() {
+      const visits = parseFloat(document.getElementById('visits').value) || 0;
+      const hours = parseFloat(document.getElementById('hours').value) || 0;
+      const baselineWaitInput = document.getElementById('baselineWait').value;
+      const baselineWait = baselineWaitInput ? parseFloat(baselineWaitInput) : null;
+
+      const telePct = parseFloat(document.getElementById('telePct').value) || 0;
+      const apptPct = parseFloat(document.getElementById('apptPct').value) || 0;
+      const doctors = parseFloat(document.getElementById('doctors').value) || 0;
+      const svcTimeOnsite = parseFloat(document.getElementById('svcTime').value) || 0;
+      const svcTimeTele = parseFloat(document.getElementById('svcTele').value) || 0;
+
+      if (visits <= 0 || hours <= 0 || doctors <= 0 || svcTimeOnsite <= 0 || svcTimeTele <= 0) {
+        alert('กรุณากรอกข้อมูลให้ถูกต้อง');
+        return;
+      }
+      if (telePct < 0 || telePct > 100 || apptPct < 0 || apptPct > 100) {
+        alert('Telemed% และ Appointment% ต้องอยู่ระหว่าง 0–100');
+        return;
+      }
+      if (telePct + apptPct > 100) {
+        alert('Telemed% + Appointment% ห้ามเกิน 100% ของ visits ทั้งหมด');
+        return;
+      }
+
+      const clinicMinutes = hours * 60;
+
+      // 1) แยก Flow: Telemed, Onsite with Appointment, Walk-in Onsite
+      const teleVisits = visits * (telePct / 100);
+      const onsiteVisitsTotal = visits - teleVisits;
+      const apptOnsiteVisits = onsiteVisitsTotal * (apptPct / 100);
+      const walkinOnsiteVisits = onsiteVisitsTotal - apptOnsiteVisits;
+
+      // Shares
+      const teleShare = (teleVisits / visits) * 100;
+      const onsiteShare = (onsiteVisitsTotal / visits) * 100;
+      const apptOnsiteShare = onsiteVisitsTotal > 0 ? (apptOnsiteVisits / onsiteVisitsTotal) * 100 : 0;
+
+      // อัปเดต Flow KPIs
+      document.getElementById('kpiTele').textContent = Math.round(teleVisits).toLocaleString();
+      document.getElementById('kpiApptOnsite').textContent = Math.round(apptOnsiteVisits).toLocaleString();
+      document.getElementById('kpiWalkin').textContent = Math.round(walkinOnsiteVisits).toLocaleString();
+
+      document.getElementById('chipTeleShare').textContent = `Telemed: ${teleShare.toFixed(1)}%`;
+      document.getElementById('chipApptShare').textContent = `Appointment (ในกลุ่ม onsite): ${apptOnsiteShare.toFixed(1)}%`;
+      document.getElementById('chipOnsiteShare').textContent = `Onsite ทั้งหมด: ${onsiteShare.toFixed(1)}%`;
+
+      // 2) Arrival rate ของผู้ป่วย onsite
+      const lambda_raw = onsiteVisitsTotal / clinicMinutes; // patients/min
+
+      // Appointment smoothing: ลด variation ของ arrival
+      // ใช้ factor: variation_factor = 1 - 0.6 * (apptOnsiteFraction), จำกัด 0.4–1
+      const apptOnsiteFractionOfOnsite = onsiteVisitsTotal > 0 ? apptOnsiteVisits / onsiteVisitsTotal : 0;
+      let variation_factor = 1 - 0.6 * apptOnsiteFractionOfOnsite;
+      if (variation_factor < 0.4) variation_factor = 0.4;
+      if (variation_factor > 1) variation_factor = 1;
+
+      const lambda_effective = lambda_raw * variation_factor;
+
+      // 3) Service capacity ของระบบ Onsite
+      const capacityPerDoctorPerHour = 60 / svcTimeOnsite;
+      const capacityTotalPerHour = capacityPerDoctorPerHour * doctors;
+      const lambda_per_hour = onsiteVisitsTotal / hours;
+
+      // ใช้ M/M/1 aggregated: service rate (mu) = total capacity per minute
+      const mu = (1 / svcTimeOnsite) * doctors; // patients/min จากทุกแพทย์รวมกัน
+
+      function calcMM1(lambda, mu) {
+        const rho = lambda / mu;
+        if (rho >= 0.95 || rho <= 0) return null;
+        const Wq = lambda / (mu * (mu - lambda)); // minutes
+        const W = Wq + (1 / mu);                  // total time = wait + service
+        return { rho, Wq, W };
+      }
+
+      // 4) ประเมินเวลารอ & utilization
+      let estBefore = baselineWait;
+      let rho_base = lambda_effective / mu;
+
+      if (!estBefore) {
+        const res0 = calcMM1(lambda_effective, mu);
+        if (res0 && res0.W > 0 && res0.W < 240) {
+          estBefore = res0.W;
+          rho_base = res0.rho;
+        } else {
+          estBefore = 45; // fallback ถ้าข้อมูลตั้งต้นไม่มี
+        }
+      }
+
+      const resNow = calcMM1(lambda_effective, mu);
+      let estWait = resNow && resNow.W > 0 && resNow.W < 240 ? resNow.W : estBefore;
+      const rho = resNow ? resNow.rho : rho_base;
+
+      // 5) KPIs: Onsite load
+      const visitsPerDoctorPerHour = doctors > 0 && hours > 0 ? onsiteVisitsTotal / (hours * doctors) : 0;
+      const demandVsCap = capacityTotalPerHour > 0 ? (lambda_per_hour / capacityTotalPerHour) * 100 : 0;
+      const capText = `${lambda_per_hour.toFixed(1)} v/h demand vs cap ${capacityTotalPerHour.toFixed(1)} v/h`;
+
+      document.getElementById('kpiOnsite').textContent = Math.round(onsiteVisitsTotal).toLocaleString();
+      document.getElementById('kpiVisitDocHr').textContent = visitsPerDoctorPerHour.toFixed(2);
+
+      // Utilization
+      const utilEl = document.getElementById('kpiUtil');
+      const utilTagEl = document.getElementById('kpiUtilTag');
+      const utilPct = rho * 100;
+      utilEl.textContent = isFinite(utilPct) ? utilPct.toFixed(1) + '%' : '-';
+      utilEl.classList.remove('kpi-good','kpi-warn','kpi-bad');
+
+      if (!isFinite(utilPct)) {
+        utilTagEl.textContent = 'ไม่สามารถคำนวณได้จากค่า input ปัจจุบัน';
+      } else if (rho < 0.7) {
+        utilEl.classList.add('kpi-good');
+        utilTagEl.textContent = 'โหลดเหมาะสม มี buffer สำหรับ peak และเคสฉุกเฉิน';
+      } else if (rho < 0.9) {
+        utilEl.classList.add('kpi-warn');
+        utilTagEl.textContent = 'เริ่มตึงตัว ควรบริหารคิวและเพิ่ม Telemed/Appointment';
+      } else {
+        utilEl.classList.add('kpi-bad');
+        utilTagEl.textContent = 'ระบบ overload → เสี่ยงรอคิวยาวและ overtime';
+      }
+
+      // Wait
+      const waitEl = document.getElementById('kpiWait');
+      const waitChangeEl = document.getElementById('kpiWaitChange');
+      waitEl.textContent = estWait.toFixed(1);
+      if (baselineWait) {
+        const diff = estWait - baselineWait;
+        const diffPct = (diff / baselineWait) * 100;
+        if (diff < 0) {
+          waitEl.classList.add('kpi-good');
+          waitEl.classList.remove('kpi-bad');
+          waitChangeEl.textContent = `ดีขึ้น ~${Math.abs(diff).toFixed(1)} นาที (${Math.abs(diffPct).toFixed(1)}%) จาก baseline ${baselineWait.toFixed(1)} นาที`;
+        } else if (diff > 0) {
+          waitEl.classList.add('kpi-bad');
+          waitEl.classList.remove('kpi-good');
+          waitChangeEl.textContent = `แย่ลง ~${diff.toFixed(1)} นาที (${diffPct.toFixed(1)}%) เมื่อเทียบ baseline ${baselineWait.toFixed(1)} นาที`;
+        } else {
+          waitChangeEl.textContent = 'ใกล้เคียง baseline';
+        }
+      } else {
+        waitChangeEl.textContent = 'เป็นค่าประเมินจาก model M/M/1 (ไม่มี baseline จริงให้เทียบ)';
+      }
+
+      // Crowding index based on variation factor
+      const crowdIndex = variation_factor * 100;
+      document.getElementById('kpiCrowd').textContent = `${crowdIndex.toFixed(1)}%`;
+
+      // Capacity
+      const capEl = document.getElementById('kpiCap');
+      const capSubEl = document.getElementById('kpiCapSub');
+      capEl.textContent = isFinite(demandVsCap) ? demandVsCap.toFixed(1) + '%' : '-';
+      capSubEl.textContent = capText;
+
+      // Telemed doctor load (approx)
+      const teleLoad = doctors > 0 && hours > 0 ? teleVisits / (doctors * hours) : 0;
+      document.getElementById('kpiTeleLoad').textContent = teleLoad.toFixed(2) + ' v/doctor/hr';
+
+      // Insights
+      const insightList = document.getElementById('insightList');
+      insightList.innerHTML = '';
+
+      const li1 = document.createElement('li');
+      li1.textContent =
+        `จาก ${visits.toLocaleString()} visits/วัน มี Telemed ~${Math.round(teleVisits).toLocaleString()} เคส (${teleShare.toFixed(1)}%) ทำให้ Onsite เหลือ ~${Math.round(onsiteVisitsTotal).toLocaleString()} เคส/วัน ซึ่งช่วยลดความแออัดในพื้นที่จริงลงได้มาก`;
+      insightList.appendChild(li1);
+
+      const li2 = document.createElement('li');
+      li2.textContent =
+        `ในกลุ่ม Onsite มีเคสที่มาด้วยระบบนัดหมายประมาณ ${Math.round(apptOnsiteVisits).toLocaleString()} เคส (คิดเป็น ${apptOnsiteShare.toFixed(1)}% ของ Onsite) ทำให้รูปแบบการมาถึง (arrival pattern) เรียบขึ้น → Peak Crowding Index เหลือ ~${crowdIndex.toFixed(1)}% ของเดิม`;
+      insightList.appendChild(li2);
+
+      const li3 = document.createElement('li');
+      li3.textContent =
+        `จำนวนแพทย์ Onsite ${doctors} คน กับเวลาตรวจเฉลี่ย ${svcTimeOnsite.toFixed(1)} นาที/เคส → capacity รวม ~${capacityTotalPerHour.toFixed(1)} เคส/ชั่วโมง ขณะที่ demand Onsite อยู่ที่ ~${lambda_per_hour.toFixed(1)} เคส/ชั่วโมง (${demandVsCap.toFixed(1)}% ของกำลังสูงสุด) ส่งผลให้ System Utilization (ρ) ≈ ${isFinite(utilPct) ? utilPct.toFixed(1) : '-'}%`;
+      insightList.appendChild(li3);
+
+      const li4 = document.createElement('li');
+      li4.textContent =
+        `โมเดล M/M/1 ประเมินเวลารอเฉลี่ย (รวมเวลาตรวจ) ~${estWait.toFixed(1)} นาที ` +
+        (baselineWait
+          ? `เมื่อเทียบกับ baseline จริงของ รพ. (~${baselineWait.toFixed(1)} นาที) จะเห็นผลของการปรับ Telemed + นัดหมาย + จำนวนแพทย์อย่างชัดเจน`
+          : `ถ้าได้ค่า baseline จาก HOSxP จะยิ่งใช้ monitor “ก่อน–หลังมาตรการ” ได้แม่นขึ้น`);
+      insightList.appendChild(li4);
+
+      const li5 = document.createElement('li');
+      li5.textContent =
+        `กลยุทธ์เบื้องต้น: ① เพิ่ม Telemed สำหรับ follow-up stable ② ดัน Appointment adoption ในกลุ่ม Onsite ให้ถึง 40–60% ③ Optimize เวลาตรวจเฉลี่ย (ลดงานเอกสาร/ใช้ nurse navigator) ④ ปรับจำนวนแพทย์ในช่วง peak hour ให้ Utilization อยู่ระหว่าง 70–85% เพื่อสมดุลระหว่างประสิทธิภาพและคุณภาพบริการ`;
+      insightList.appendChild(li5);
+    }
+
+    function resetForm() {
+      document.getElementById('visits').value = 1000;
+      document.getElementById('hours').value = 8;
+      document.getElementById('baselineWait').value = '';
+      document.getElementById('telePct').value = 20;
+      document.getElementById('apptPct').value = 40;
+      document.getElementById('doctors').value = 10;
+      document.getElementById('svcTime').value = 15;
+      document.getElementById('svcTele').value = 10;
+
+      const ids = [
+        'kpiTele','kpiApptOnsite','kpiWalkin',
+        'chipTeleShare','chipApptShare','chipOnsiteShare',
+        'kpiOnsite','kpiVisitDocHr','kpiUtil','kpiUtilTag',
+        'kpiWait','kpiWaitChange','kpiCrowd','kpiCap','kpiCapSub','kpiTeleLoad'
+      ];
+      ids.forEach(id => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        if (id === 'kpiUtil') el.classList.remove('kpi-good','kpi-warn','kpi-bad');
+        el.textContent = (id.startsWith('chip') ? '-' : '-');
+      });
+
+      const insightList = document.getElementById('insightList');
+      insightList.innerHTML =
+        '<li class="muted">กรอกข้อมูลด้านบนแล้วกด “คำนวณ” เพื่อดูว่า Telemed + นัดหมายออนไลน์ + จำนวนแพทย์ + เวลาตรวจเฉลี่ย ส่งผลต่อ OPD อย่างไร</li>';
+    }
+  </script>
+</body>
+</html>
